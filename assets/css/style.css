@@ -336,6 +336,21 @@ label.cb{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:v
 .self-assess button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 11px;font-size:12px}
 .self-assess button:hover{border-color:var(--accent-line)}
 .self-assess button.on{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent-2);font-weight:600}
+.chip.att-mark{background:#fff3e6;border-color:#f0d4a8;color:#a8641a;font-weight:600}
+.q-note{margin-top:10px;border:1px solid var(--line);border-radius:9px;background:#fcfbf8;padding:7px 11px}
+.q-note>summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--ink-2);list-style:none}
+.q-note>summary::-webkit-details-marker{display:none}
+.q-note>summary:before{content:'▸ ';color:var(--muted)}
+.q-note[open]>summary:before{content:'▾ '}
+.q-note>summary .small{font-weight:400;margin-left:4px}
+.q-note .note-area{margin-top:8px;min-height:62px;background:#fff}
+.q-note-view{font-size:12.5px;line-height:1.75;color:var(--ink-2);background:#fff;border:1px solid var(--line-2);
+  border-radius:8px;padding:8px 11px;margin-top:3px;max-height:300px;overflow:auto}
+.q-note-view p{margin:0 0 6px}
+.q-note-view code{background:var(--paper-2);border-radius:4px;padding:1px 4px;font-family:var(--mono);font-size:12px}
+.q-note-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+.q-note-actions .small{margin-left:2px}
+.q-note-empty{padding:4px 0 2px}
 
 /* 练习模式 */
 .practice-bar{position:sticky;top:60px;z-index:20;background:rgba(250,248,243,.95);backdrop-filter:blur(8px);

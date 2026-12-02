@@ -34,7 +34,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "B",
-  "correct": "B"
+  "correct": "B",
+  "note": "段寄存器 CS 不能从堆栈弹出（不能作为 POP 的目的操作数）。",
+  "noteKind": "红笔圈注",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n2",
@@ -102,7 +105,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "进阶",
   "answer": "C",
-  "correct": "C"
+  "correct": "C",
+  "note": "移位指令使用 CX 低 8 位（即 CL）；`SHL CX, 1` 后 `CL=8`，`ROR AX, CL` 将 `6264H` 循环右移 8 位得 `6462H`，再与 `1234H` 按位或得 `7676H`。",
+  "noteKind": "错题 / 红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n4",
@@ -200,7 +206,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "D",
-  "correct": "D"
+  "correct": "D",
+  "note": "字长越长，处理精度越高，且处理速度越**快**（选项 D 说“越慢”有误）。",
+  "noteKind": "错题订正",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n7",
@@ -230,7 +239,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "A",
-  "correct": "A"
+  "correct": "A",
+  "note": "区分概念：计算机中存储信息的最小单位是**位（bit）**。",
+  "noteKind": "红笔标注",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n8",
@@ -260,7 +272,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "B",
-  "correct": "B"
+  "correct": "B",
+  "note": "结合红笔旁注：**存储容量的基本单位是字节（Byte）**，而存储信息的最小单位是位，注意审题区分“最小单位”与“容量基本单位”。",
+  "noteKind": "错题 / 红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n9",
@@ -295,7 +310,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "B",
-  "correct": "B"
+  "correct": "B",
+  "note": "8086 使用低 16 位地址线寻址 I/O 端口，I/O 寻址空间为 **64KB**（与第 10 题内存空间 1MB 对比记忆）。",
+  "noteKind": "错题 / 红笔圈注",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n10",
@@ -361,7 +379,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "C",
-  "correct": "C"
+  "correct": "C",
+  "note": "8088 **外部**数据总线为 **8 条双向线**（内部 16 位，外部 8 位；8086 外部才是 16 条双向线）。",
+  "noteKind": "错题 / 红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n12",
@@ -592,7 +613,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "C",
-  "correct": "C"
+  "correct": "C",
+  "note": "小数部分计算纠错：$1 \\times 16^{-1} = 0.0625$，故 $FF.1\\text{H} = 255.0625$（原选 A 错把小数部分算成 0.625）。",
+  "noteKind": "错题订正",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n19",
@@ -690,7 +714,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "A",
-  "correct": "A"
+  "correct": "A",
+  "note": "连接主机与外设间的电路称为**接口**（注意区分“接口”与“端口”）。",
+  "noteKind": "错题 / 红笔圈注",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n22",
@@ -758,7 +785,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "D",
-  "correct": "D"
+  "correct": "D",
+  "note": "8259A 专门用于管理外部**可屏蔽中断**（INTR）。",
+  "noteKind": "错题订正",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n24",
@@ -1053,7 +1083,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "C",
-  "correct": "C"
+  "correct": "C",
+  "note": "立即数只能是**整数**（不能是小数或变量，且不能作目的操作数）。",
+  "noteKind": "错题 / 红笔圈注",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n33",
@@ -1224,7 +1257,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "C",
-  "correct": "C"
+  "correct": "C",
+  "note": "**`INC`、`DEC` 指令不影响进位标志 CF**（ADD、SUB、CMP 均影响 CF）。",
+  "noteKind": "红笔标答 / 笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n38",
@@ -1391,7 +1427,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "D",
-  "correct": "D"
+  "correct": "D",
+  "note": "**8282 是 8 位地址锁存器**（8086 有 20 位地址线，需 **3 片 8282**）；8286 / 74LS244 是数据缓冲器，不要混淆。",
+  "noteKind": "错题 / 红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n43",
@@ -1457,7 +1496,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "C",
-  "correct": "C"
+  "correct": "C",
+  "note": "堆栈深度由堆栈指针寄存器 **SP** 决定。",
+  "noteKind": "红笔圈注",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n45",
@@ -1625,7 +1667,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "D",
-  "correct": "D"
+  "correct": "D",
+  "note": "纠错 A 项：16 位寄存器寻址并非只能用 AX/BX/CX/DX，**SI、DI、BP、SP 也可以**；寄存器寻址在 CPU 内部完成，无需使用总线周期。",
+  "noteKind": "红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n50",
@@ -1661,7 +1706,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "进阶",
   "answer": "A",
-  "correct": "A"
+  "correct": "A",
+  "note": "审题提醒：题目问的是最终 **BX** 的值（而非 AX），且 `SHR BX, CL` 为逻辑右移 6 位（高位补 0），得 `01B4H`。",
+  "noteKind": "红笔圈注",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n51",
@@ -1725,7 +1773,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "进阶",
   "answer": "D",
-  "correct": "D"
+  "correct": "D",
+  "note": "`PUSH AX` 先 `SP-2` 得 `000EH`，按小端方式“低字节存低地址、高字节存高地址”，即 `(1060EH)=34H`、`(1060FH)=12H`。",
+  "noteKind": "红笔标注",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n53",
@@ -1757,7 +1808,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "C",
-  "correct": "C"
+  "correct": "C",
+  "note": "堆栈操作默认段寄存器对应关系为 **`SS:SP`**（BP 也默认使用 SS）。",
+  "noteKind": "红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n54",
@@ -1791,7 +1845,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "D",
-  "correct": "D"
+  "correct": "D",
+  "note": "审题看清是**源操作数**；C 项 `MOV AX, 2000H` 中 `2000H` 是**立即数**寻址，A 项直接寻址在目的操作数，只有 D 项 `XOR AL, [2000H]` 的源操作数为直接寻址。",
+  "noteKind": "错题 / 红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n55",
@@ -1992,7 +2049,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "进阶",
   "answer": "B",
-  "correct": "B"
+  "correct": "B",
+  "note": "结果不为 0 则 `ZF=0`，低 8 位中“1”的个数为偶数则 `PF=1`。",
+  "noteKind": "红笔标注",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n61",
@@ -2026,7 +2086,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "进阶",
   "answer": "C",
-  "correct": "C"
+  "correct": "C",
+  "note": "两个变量标号相减（`DAT3 - DAT1`）表示**两者之间存储单元的字节数（偏移地址差）**；`'1234'` 占 4 字节（ASCII 码 `31H~34H`），`DW 5678H` 占 2 字节，合计 `0006H`。",
+  "noteKind": "错题 / 红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n62",
@@ -2060,7 +2123,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "C",
-  "correct": "C"
+  "correct": "C",
+  "note": "辅存**属于外存**，用于弥补主存容量不足的缺陷。",
+  "noteKind": "红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n63",
@@ -2157,7 +2223,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "A",
-  "correct": "A"
+  "correct": "A",
+  "note": "易错点：外设的**控制信息（控制字）和状态信息（状态字）**均通过**数据总线**传送（而非控制总线，原错选 C）。",
+  "noteKind": "错题订正",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n66",
@@ -2325,7 +2394,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "C",
-  "correct": "C"
+  "correct": "C",
+  "note": "8259A 内部寄存器包括：**ISR（中断服务）、IRR（中断请求）、IMR（中断屏蔽）、PR（优先级判别）**，没有“中断响应”寄存器。",
+  "noteKind": "红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n71",
@@ -2357,7 +2429,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "B",
-  "correct": "B"
+  "correct": "B",
+  "note": "DRAM 动态存储单元通常在 **2ms** 内必须刷新一次。",
+  "noteKind": "错题订正",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n72",
@@ -2390,7 +2465,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "C",
-  "correct": "C"
+  "correct": "C",
+  "note": "DMA 的作用是**加速 I/O**（原错选 A）；提高微处理器处理速度靠 **Cache 存储器**。",
+  "noteKind": "错题 / 红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n73",
@@ -2424,7 +2502,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "进阶",
   "answer": "B",
-  "correct": "B"
+  "correct": "B",
+  "note": "调整中断源申请的响应顺序可利用**中断屏蔽**（通过 IMR 屏蔽字改变优先级/响应次序）。",
+  "noteKind": "错题 / 红笔标注",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n74",
@@ -2458,7 +2539,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "B",
-  "correct": "B"
+  "correct": "B",
+  "note": "执行**两个连续的中断响应周期**：第 1 个 $\\overline{\\text{INTA}}$ 告知 8259A 中断已被响应；第 2 个 $\\overline{\\text{INTA}}$ 让 8259A 将中断类型号送到数据总线上。",
+  "noteKind": "错题 / 红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n75",
@@ -2492,7 +2576,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "B",
-  "correct": "B"
+  "correct": "B",
+  "note": "“程序控制传送”属于**软件**控制方式，DMA 属于**硬件**控制方式（排除 D），因此选**中断传送**。",
+  "noteKind": "错题 / 红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n76",
@@ -2720,7 +2807,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "D",
-  "correct": "D"
+  "correct": "D",
+  "note": "变量的 3 个属性为：**段属性、偏移量属性、类型属性**（不包括“地址属性”）。",
+  "noteKind": "错题 / 红笔圈注",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n83",
@@ -2888,7 +2978,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "B",
-  "correct": "B"
+  "correct": "B",
+  "note": "**继续循环**需两个条件同时满足（且：$CX \\neq 0 \\land ZF=0$）；**退出循环**只要满足一个条件即可（或：$(CX=0) \\lor (ZF=1)$，原错选 B）。",
+  "noteKind": "错题 / 红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n88",
@@ -2989,7 +3082,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "D",
-  "correct": "D"
+  "correct": "D",
+  "note": "接口电路基本原则：**输入缓冲（三态缓冲器）、输出锁存（锁存器）**，故输出需含锁存器。",
+  "noteKind": "红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n91",
@@ -3089,7 +3185,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "B",
-  "correct": "B"
+  "correct": "B",
+  "note": "**`ASSUME` 伪指令只是逻辑分配/声明对应关系**，并不会把段地址真正装入段寄存器（且代码段寄存器 **CS** 不能用常规 MOV 装入）。",
+  "noteKind": "红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n94",
@@ -3192,7 +3291,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "C",
-  "correct": "C"
+  "correct": "C",
+  "note": "RAM（包括 SRAM、DRAM）掉电易失，SSD 属于非易失外存，由 Flash Memory（闪存）构成。",
+  "noteKind": "红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n97",
@@ -3385,7 +3487,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "C",
-  "correct": "C"
+  "correct": "C",
+  "note": "8086/8088 内部地址指针（偏移地址，如 SP、IP、BP 等）为 **16 位**（注意不要与 20 位物理地址混淆）。",
+  "noteKind": "错题 / 红笔标注",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n103",
@@ -3415,7 +3520,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "B",
-  "correct": "B"
+  "correct": "B",
+  "note": "因为**段内偏移量为 16 位**，所以单个逻辑段最大容量为 $2^{16} = 64\\text{KB}$。",
+  "noteKind": "红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n104",
@@ -3683,7 +3791,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "进阶",
   "answer": "D",
-  "correct": "D"
+  "correct": "D",
+  "note": "奇偶标志位 `PF=1` 只反映运算结果**低 8 位**中“1”的个数为偶数（不是整个 16 位结果）。",
+  "noteKind": "错题 / 红笔圈注",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n112",
@@ -3715,7 +3826,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "C",
-  "correct": "C"
+  "correct": "C",
+  "note": "`END` 是伪指令，表示**源程序**到此结束（不是“程序执行到此结束”，且汇编后不产生机器码）。",
+  "noteKind": "错题订正",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n113",
@@ -3748,7 +3862,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "进阶",
   "answer": "B",
-  "correct": "B"
+  "correct": "B",
+  "note": "默认无后缀为十进制：`100` $= 6\\times 16+4 = 64\\text{H}$；`-2` 原码 `1000 0010B` → 取反 `1111 1101B` → 补码 `1111 1110B = 0FEH`。",
+  "noteKind": "红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n114",
@@ -3780,7 +3897,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "C",
-  "correct": "C"
+  "correct": "C",
+  "note": "**带符号数**“大于（$>$）”用 `JG / JNLE`（B 项 `JNL` 是不小于即 $\\ge$，注意区分）。",
+  "noteKind": "红笔圈注",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n115",
@@ -3813,7 +3933,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "A",
-  "correct": "A"
+  "correct": "A",
+  "note": "`OUT DX, AL` 中，**AL** 的值输出到**数据总线**（DX 中的端口地址输出到地址总线）。",
+  "noteKind": "红笔标注",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n116",
@@ -3847,7 +3970,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "BCD",
-  "correct": "BCD"
+  "correct": "BCD",
+  "note": "**算术、逻辑、移位指令不允许段寄存器作为操作数**；且两个操作数**不能同时为存储单元**（排除 A）；堆栈单元本质上属于存储单元（如 `[BP]`），可与数据寄存器配合，故多选 BCD。",
+  "noteKind": "错题 / 红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n117",
@@ -3881,7 +4007,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "A",
-  "correct": "A"
+  "correct": "A",
+  "note": "“串行工作”即主机与外设**不同时**工作（CPU 必须等待外设就绪），对应**程序查询方式**。",
+  "noteKind": "错题 / 红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n118",
@@ -3915,7 +4044,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "B",
-  "correct": "B"
+  "correct": "B",
+  "note": "DAC0832/DAC1210 是**电流输出型数→模（D/A）转换器**，且**具有两级锁存器**（输入寄存器 + DAC 寄存器）。",
+  "noteKind": "错题 / 红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n119",
@@ -3949,7 +4081,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "A",
-  "correct": "A"
+  "correct": "A",
+  "note": "简单输入接口采用**三态缓冲器**（对应口诀“输入缓冲、输出锁存”）。",
+  "noteKind": "错题订正",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n120",
@@ -3986,7 +4121,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "进阶",
   "answer": "C",
-  "correct": "C"
+  "correct": "C",
+  "note": "ADC0809 转换结束信号 **EOC** 可用来向 CPU 发出中断请求。",
+  "noteKind": "红笔圈注",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n121",
@@ -4052,7 +4190,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "A",
-  "correct": "A"
+  "correct": "A",
+  "note": "用 `BX/SI/DI` 间址默认段寄存器为 **DS**；红笔旁注 **`SS:BP`** 对比记忆（基址用 `BP` 时默认段寄存器为 SS）。",
+  "noteKind": "红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n123",
@@ -4121,7 +4262,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "BD",
-  "correct": "BD"
+  "correct": "BD",
+  "note": "同第 118 题：电流输出型数→模转换器、具有两级缓冲器。",
+  "noteKind": "红笔标答",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n125",
@@ -4155,7 +4299,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "A",
-  "correct": "A"
+  "correct": "A",
+  "note": "同第 119 题：简单输入接口为**三态缓冲器**。",
+  "noteKind": "红笔标答",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n126",
@@ -4189,7 +4336,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "D",
-  "correct": "D"
+  "correct": "D",
+  "note": "BCD 码加减乘（AAA/AAS/AAM）均是先运算后调整，只有**除法（AAD）是先调整后运算**；另注旁记：**乘除法/单操作数指令的操作数不能用立即数**。",
+  "noteKind": "错题 / 红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n127",
@@ -4222,7 +4372,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "进阶",
   "answer": "AC",
-  "correct": "AC"
+  "correct": "AC",
+  "note": "教材 P203：级联信号 CAS0~CAS2 **对主片为输出，对从片为输入**。",
+  "noteKind": "错题 / 红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n128",
@@ -4254,7 +4407,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "DA",
-  "correct": "DA"
+  "correct": "DA",
+  "note": "起始偏移地址 $= 46\\text{H} \\times 4 = 118\\text{H}$，占 4 个连续字节，物理地址为 `00118H~0011BH`，逻辑地址为 `0000:0118H~0000:011BH`。",
+  "noteKind": "红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n129",
@@ -4287,7 +4443,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "进阶",
   "answer": "A",
-  "correct": "A"
+  "correct": "A",
+  "note": "无符号数：$128+32+8+4 = 172$（选 D）；有符号补码：符号位为 1 表负数，取反加 1 得 `01010100B` $= 84$，即 `-84`（选 A）。",
+  "noteKind": "红笔计算",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n130",
@@ -4319,7 +4478,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "C",
-  "correct": "C"
+  "correct": "C",
+  "note": "8421BCD 码每 4 位二进制只能表示 0~9（`0000~1001`），A 项高 4 位为 `1010`（10），非法。",
+  "noteKind": "错题 / 红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n131",
@@ -4352,7 +4514,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "D",
-  "correct": "D"
+  "correct": "D",
+  "note": "只有外部可屏蔽中断 **INTR** 需要硬件（8259A）在第二个中断响应周期提供中断类型码（原错选 B）。",
+  "noteKind": "错题订正",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n132",
@@ -4384,7 +4549,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "A",
-  "correct": "A"
+  "correct": "A",
+  "note": "CPU 在**当前指令执行完后**（即**一条指令最后一个总线周期的 $T_4$ 状态**）采样并响应中断。",
+  "noteKind": "红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n133",
@@ -4488,7 +4656,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "D",
-  "correct": "D"
+  "correct": "D",
+  "note": "两片 8259A 级联可管理的中断级数为 **$7 + 8 = 15$ 级**（不是 16 级，因主片需占用 1 路 IR 连接从片）。",
+  "noteKind": "错题 / 红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n136",
@@ -4521,7 +4692,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "D",
-  "correct": "D"
+  "correct": "D",
+  "note": "微处理器由**运算器、控制器和寄存器组**组成，选运算器和控制器。",
+  "noteKind": "红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n137",
@@ -5186,7 +5360,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "进阶",
   "answer": "C",
-  "correct": "C"
+  "correct": "C",
+  "note": "$A_{13}\\sim A_0$ 共 **14 根**地址线，容量为 $2^{14} = \\mathbf{16K}$（易错算成 8K），$D_3\\sim D_0$ 为 4 位数据线，故为 **$16\\text{K} \\times 4$**。",
+  "noteKind": "错题 / 红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n156",
@@ -5218,7 +5395,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "C",
-  "correct": "C"
+  "correct": "C",
+  "note": "方式 0 下 **A 口、B 口、C 口高 4 位、C 口低 4 位**共 4 个部分各自独立设置输入/输出，共有 $2^4 = \\mathbf{16}$ 种组合（原错算为 $2^3=8$）。",
+  "noteKind": "错题 / 红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n157",
@@ -5518,7 +5698,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "A",
-  "correct": "A"
+  "correct": "A",
+  "note": "圈注对应关系：**累加器 — AX**。",
+  "noteKind": "红笔圈注",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n166",
@@ -5550,7 +5733,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "B",
-  "correct": "B"
+  "correct": "B",
+  "note": "圈注对应关系：**基址寄存器 — BX**。",
+  "noteKind": "红笔圈注",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n167",
@@ -5582,7 +5768,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "C",
-  "correct": "C"
+  "correct": "C",
+  "note": "圈注对应关系：**计数寄存器 — CX**。",
+  "noteKind": "红笔圈注",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n168",
@@ -5614,7 +5803,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "D",
-  "correct": "D"
+  "correct": "D",
+  "note": "圈注并英文助记：**Data — 数据寄存器 DX**。",
+  "noteKind": "红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n169",
@@ -5647,7 +5839,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "A",
-  "correct": "A"
+  "correct": "A",
+  "note": "圈注对应关系：**堆栈指针寄存器 — SP**（`SS:SP`）。",
+  "noteKind": "红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n170",
@@ -5679,7 +5874,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "B",
-  "correct": "B"
+  "correct": "B",
+  "note": "圈注对应关系：**基址指针寄存器 — BP**。",
+  "noteKind": "红笔圈注",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n171",
@@ -5711,7 +5909,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "C",
-  "correct": "C"
+  "correct": "C",
+  "note": "圈注对应关系：**源变址寄存器 — SI**。",
+  "noteKind": "红笔圈注",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n172",
@@ -5743,7 +5944,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "D",
-  "correct": "D"
+  "correct": "D",
+  "note": "圈注对应关系：**目的变址寄存器 — DI**。",
+  "noteKind": "红笔圈注",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n173",
@@ -5773,7 +5977,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "A",
-  "correct": "A"
+  "correct": "A",
+  "note": "指令队列采用先进先出（FIFO）原则。",
+  "noteKind": "红笔圈注",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n174",
@@ -5807,7 +6014,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "D",
-  "correct": "D"
+  "correct": "D",
+  "note": "**8086CPU** 外部数据线为 **16 根双向线**（与第 11 题 8088 对比）。",
+  "noteKind": "红笔圈注",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n175",
@@ -5840,7 +6050,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "A",
-  "correct": "A"
+  "correct": "A",
+  "note": "一个典型总线周期由 **4 个**时钟状态（$T_1\\sim T_4$）组成。",
+  "noteKind": "红笔圈注",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n176",
@@ -5875,7 +6088,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "C",
-  "correct": "C"
+  "correct": "C",
+  "note": "指令队列的作用是**暂存预取的指令**。",
+  "noteKind": "红笔标答 / 圈注",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n177",
@@ -5907,7 +6123,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "D",
-  "correct": "D"
+  "correct": "D",
+  "note": "逻辑段之间可以是**分开的、连续的或重叠的**（三者均可）。",
+  "noteKind": "红笔圈注",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n178",
@@ -5972,7 +6191,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "进阶",
   "answer": "C",
-  "correct": "C"
+  "correct": "C",
+  "note": "$A_{19}/S_6 \\sim A_{16}/S_3$ 在撤消地址后，最高 4 位输出总线周期的**状态信息**。",
+  "noteKind": "红笔圈注",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n180",
@@ -6002,7 +6224,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "C",
-  "correct": "C"
+  "correct": "C",
+  "note": "运算器主要完成**算术运算、逻辑运算**以及**移位**操作。",
+  "noteKind": "红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n181",
@@ -6103,7 +6328,10 @@ window.KB_Q_QH1 = [
   ],
   "diff": "基础",
   "answer": "D",
-  "correct": "D"
+  "correct": "D",
+  "note": "合法基址变址寻址规则为 **“一基（BX/BP）+ 一变（SI/DI）”**；A 错在双存储器操作数，B 错在 `[SI+DI]` 两变址相加，C 错在 `AX`（16 位）与 `CL`（8 位）长度不匹配，仅 D 合法。",
+  "noteKind": "错题 / 红笔笔记",
+  "mark": "注意"
  },
  {
   "id": "qh-b选择n184",

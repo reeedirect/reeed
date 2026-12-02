@@ -5,6 +5,43 @@
   const SRC_ALL = ['真题', '强化练习'];
 
   App.qUI = {}; // qid -> {pick, tf, sub, blanks:{k:val}, bChecked, pts, ans}
+  App.qNoteEdit = {}; // qid -> 是否处于笔记编辑模式（仅界面状态，不入库）
+  /* “注意”状态：静态红笔标记 + 用户手动标记（用户标记存学习记录，随云同步） */
+  App.isMarked = function (q, s) {
+    const v = (((s || App.store.get()).qmarks) || {})[q && q.id];
+    if (v === false) return false;
+    if (v === true) return true;
+    return !!(q && q.mark === '注意');
+  };
+  function noteTextOf(q, s) {
+    const st = s || App.store.get();
+    return (st.qnotes && st.qnotes[q.id] != null) ? st.qnotes[q.id] : (q.note || '');
+  }
+  function noteSummaryHTML(q) {
+    return '笔记' + (noteTextOf(q) ? ' · 有内容' : '') + '<span class="small muted">（保存后同步到所有设备）</span>';
+  }
+  function noteBodyHTML(q) {
+    const s = App.store.get(), text = noteTextOf(q, s), editing = !!App.qNoteEdit[q.id];
+    let h = '';
+    if (editing) {
+      h += '<textarea class="note-area" data-act="qnote" data-qid="' + q.id + '" placeholder="记下口诀、易混点、错因…支持 Markdown / LaTeX">' + esc(text) + '</textarea>' +
+        '<div class="q-note-actions">' +
+        '<button type="button" class="btn sm primary" data-act="qnote-save" data-qid="' + q.id + '">保存并同步</button>' +
+        '<button type="button" class="btn sm" data-act="qnote-cancel" data-qid="' + q.id + '">取消</button>' +
+        '<span class="small muted">支持 Markdown / LaTeX</span></div>';
+    } else {
+      h += text
+        ? '<div class="q-note-view md-ans">' + App.md2html(text) + '</div>'
+        : '<div class="q-note-empty small muted">还没有笔记，点「写笔记」记录口诀、错因或易混点。</div>';
+      h += '<div class="q-note-actions">' +
+        '<button type="button" class="btn sm" data-act="qnote-edit" data-qid="' + q.id + '">' + (text ? '修改笔记' : '写笔记') + '</button>' +
+        (q.note && s.qnotes && s.qnotes[q.id] != null
+          ? '<button type="button" class="btn sm ghost" data-act="qnote-reset" data-qid="' + q.id + '">恢复文档笔记</button>' : '') +
+        '</div>';
+    }
+    if (q.noteKind) h += '<div class="small muted" style="margin-top:5px">来源：' + esc(q.noteKind) + ' · 红笔整理文档</div>';
+    return h;
+  }
 
   App.bankState = App.bankState || {
     srcs: [], years: [], ch: '', type: '', diff: '', status: '', done: '', q: '',
@@ -36,6 +73,7 @@
         if (st.done === 'todo' && a) return false;
         if (st.done === 'ok' && !(a && a.ok)) return false;
         if (st.done === 'bad' && !(a && !a.ok)) return false;
+        if (st.done === 'attention' && !App.isMarked(q, s)) return false;
       }
       if (st.concept && (q.concepts || []).indexOf(st.concept) < 0) return false;
       if (st.q) {
@@ -136,7 +174,8 @@
       '<select class="f" data-f="done"><option value="">做题状态不限</option>' +
       '<option value="todo" ' + (st.done === 'todo' ? 'selected' : '') + '>未做</option>' +
       '<option value="ok" ' + (st.done === 'ok' ? 'selected' : '') + '>做对</option>' +
-      '<option value="bad" ' + (st.done === 'bad' ? 'selected' : '') + '>做错</option></select>' +
+      '<option value="bad" ' + (st.done === 'bad' ? 'selected' : '') + '>做错</option>' +
+      '<option value="attention" ' + (st.done === 'attention' ? 'selected' : '') + '>注意</option></select>' +
       '</div></div></div>';
     return h;
   };
@@ -243,6 +282,7 @@
       ui.ans = true;
     }
     const att = s.attempts[q.id];
+    const marked = App.isMarked(q, s);
     const wrongN = App.wrongCountOf(q.id);
     const isJudge = q.type === '判断';
     const isSel = q.type === '选择' && q.options && q.options.length;
@@ -257,6 +297,7 @@
       '<span class="chip">' + esc(q.diff) + '</span>' +
       (q.ch ? '<span class="chip">第' + q.ch + '章</span>' : '<span class="chip">未归类</span>') +
       (q.answer ? '' : '<span class="chip noans tiny">无答案·自评</span>') +
+      (App.isMarked(q, s) ? '<span class="chip warn tiny att-mark" title="红笔标注 / 手动标记的注意题">注意</span>' : '') +
       ((q.pages || []).length ? App.qPdfLink(q) : '') +
       (att ? '<button type="button" class="chip att-chip ' + (att.ok ? 'ok' : 'danger') + '" style="margin-left:auto;cursor:pointer" data-act="att-history" data-qid="' + q.id + '" title="点击查看每次做题记录">' +
         (att.ok ? '上次做对' : '上次做错') +
@@ -378,8 +419,13 @@
       '<button type="button" data-act="self" data-qid="' + q.id + '" data-g="2">会</button>' +
       '<button type="button" data-act="self" data-qid="' + q.id + '" data-g="1">模糊</button>' +
       '<button type="button" data-act="self" data-qid="' + q.id + '" data-g="0">不会</button>' +
+      '<button type="button" data-act="qmark" data-qid="' + q.id + '" class="' + (marked ? 'on' : '') + '" title="切换注意状态（随进度同步）">' + (marked ? '取消注意' : '标记注意') + '</button>' +
       (att ? '<span class="small muted" style="align-self:center">已记录：' + (att.ok ? '会' : '待加强') + '</span>' : '') +
       '</div>';
+
+    // 题目笔记：默认收起；展开只显示渲染后的 Markdown/LaTeX，点「修改笔记」再编辑
+    h += '<details class="q-note"><summary>' + noteSummaryHTML(q) + '</summary>' +
+      '<div class="q-note-body">' + noteBodyHTML(q) + '</div></details>';
 
     h += '<div class="q-concepts"><span class="small muted">关联考点：</span>' +
       (q.concepts && q.concepts.length
@@ -743,6 +789,49 @@
       const sec = t.dataset.sec;
       ui[sec] = !ui[sec];
       rerenderCard(qid);
+      return;
+    }
+    if (act === 'qmark' && q) {
+      const s = App.store.get();
+      s.qmarks = s.qmarks || {};
+      if (q.mark === '注意') {
+        // 静态红笔标记：用 false 覆盖以取消；再次点击恢复
+        if (s.qmarks[q.id] === false) delete s.qmarks[q.id];
+        else s.qmarks[q.id] = false;
+      } else if (s.qmarks[q.id]) delete s.qmarks[q.id];
+      else s.qmarks[q.id] = true;
+      App.store.save();
+      rerenderCard(qid);
+      App.toast(App.isMarked(q, s) ? '已标记「注意」' : '已取消注意标记');
+      return;
+    }
+    if (act && act.indexOf('qnote-') === 0 && q) {
+      const box = t.closest('.q-note'), body = box && box.querySelector('.q-note-body');
+      if (!body) return;
+      const s = App.store.get();
+      if (act === 'qnote-edit') {
+        App.qNoteEdit[qid] = true;
+      } else if (act === 'qnote-save') {
+        const ta = body.querySelector('textarea[data-act="qnote"]');
+        s.qnotes[qid] = ta ? ta.value : '';
+        App.store.save(); // 触发云同步
+        delete App.qNoteEdit[qid];
+        App.toast('笔记已保存并同步');
+      } else if (act === 'qnote-cancel') {
+        delete App.qNoteEdit[qid];
+      } else if (act === 'qnote-reset') {
+        delete s.qnotes[qid];
+        App.store.save();
+        delete App.qNoteEdit[qid];
+        App.toast('已恢复文档原始笔记');
+      } else return;
+      body.innerHTML = noteBodyHTML(q);
+      const sm = box.querySelector('summary');
+      if (sm) sm.innerHTML = noteSummaryHTML(q);
+      if (act === 'qnote-edit') {
+        const ta = body.querySelector('textarea');
+        if (ta) ta.focus();
+      }
       return;
     }
     if (act === 'self' && q) {

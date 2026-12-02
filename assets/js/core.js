@@ -170,14 +170,14 @@
   /* ---------- 存储 ---------- */
   const KEY = 'kb849:v1';
   const DEFAULT = {
-    mastery: {}, fav: [], notes: {}, drafts: {}, review: {}, attempts: {}, wrong: {}, paperDone: {},
+    mastery: {}, fav: [], notes: {}, qnotes: {}, qmarks: {}, drafts: {}, review: {}, attempts: {}, wrong: {}, paperDone: {},
     examDate: '', dailyLimit: 15, lastChapter: 2, lastExport: '', createdAt: U.today(),
     paperSession: null, paperRecords: [], bankFilters: {}, bankSession: null
   };
   let state = null;
   const fresh = () => JSON.parse(JSON.stringify(DEFAULT));
   function normalize(st) {
-    ['mastery', 'notes', 'drafts', 'review', 'attempts', 'wrong', 'paperDone'].forEach(k => {
+    ['mastery', 'notes', 'qnotes', 'qmarks', 'drafts', 'review', 'attempts', 'wrong', 'paperDone'].forEach(k => {
       if (!st[k] || typeof st[k] !== 'object' || Array.isArray(st[k])) st[k] = {};
     });
     ['fav', 'paperRecords'].forEach(k => { if (!Array.isArray(st[k])) st[k] = []; });
@@ -186,6 +186,12 @@
     if (typeof st.dailyLimit !== 'number') st.dailyLimit = 15;
     if (typeof st.examDate !== 'string') st.examDate = '';
     if (!st.bankFilters || typeof st.bankFilters !== 'object') st.bankFilters = {};
+    // 清理早期浏览器验证时误写入的调试文本（残留于本机学习记录）
+    Object.keys(st.qnotes || {}).forEach(k => {
+      const v = String(st.qnotes[k]).replace(/\n?\[浏览器验证追加\]/g, '').replace(/\s+$/, '');
+      if (v) st.qnotes[k] = v;
+      else delete st.qnotes[k];
+    });
   }
   App.store = {
     get() {
@@ -228,7 +234,7 @@
       const incoming = JSON.parse(e.newValue);
       const local = state || fresh();
       const merged = Object.assign(fresh(), incoming);
-      ['mastery', 'notes', 'drafts', 'attempts', 'wrong', 'review', 'paperDone'].forEach(k => {
+      ['mastery', 'notes', 'qnotes', 'qmarks', 'drafts', 'attempts', 'wrong', 'review', 'paperDone'].forEach(k => {
         merged[k] = Object.assign({}, local[k], incoming[k]);
       });
       merged.fav = U.uniq((local.fav || []).concat(incoming.fav || []));
@@ -585,6 +591,7 @@
         case 'sr-concept': App.closeModal(); App.openConcept(t.dataset.cid); break;
         case 'concept-map': App.closePanel(); App.go('map'); setTimeout(() => App.focusConceptInMap && App.focusConceptInMap(t.dataset.cid), 80); break;
         case 'sr-q':
+        case 'sr-qnote':
           App.closeModal(); App.qUI = {};
           App.bankState.session = { ids: [t.dataset.qid], idx: 0, t0: Date.now(), answers: {} };
           App.go('bank'); break;
@@ -752,7 +759,7 @@
         has(c.name) || (c.aliases || []).some(has) || has(c.en) || has(c.def)
       ).slice(0, 8);
       const qs = D.questions.filter(x => has([
-        x.stem, x.answer, x.id, x.source, x.year, x.no, x.ansNote || '',
+        x.stem, x.answer, x.id, x.source, x.year, x.no, x.ansNote || '', x.note || '',
         Array.isArray(x.options) ? x.options.join(' ') : ''
       ].join(' '))).slice(0, 10);
       const cwCount = p => {
@@ -766,9 +773,11 @@
       const chs = D.chapters.filter(c => has([c.name, c.short, c.outline, c.note].join(' '))).slice(0, 5);
       const docs = (App.DOC_ITEMS || []).map((d, i) => ({ d, i }))
         .filter(x => has([x.d.kind, x.d.name, x.d.pages, x.d.attr, x.d.use, x.d.note].join(' '))).slice(0, 5);
-      const nt = Object.keys(st.notes || {}).filter(cid => has(st.notes[cid]))
-        .map(cid => ({ cid, text: st.notes[cid] })).slice(0, 5);
-      const total = cs.length + qs.length + cw.length + ps.length + chs.length + docs.length + nt.length;
+      const nt = [];
+      Object.keys(st.notes || {}).forEach(cid => { if (has(st.notes[cid])) nt.push({ cid, text: st.notes[cid] }); });
+      Object.keys(st.qnotes || {}).forEach(qid => { if (has(st.qnotes[qid])) nt.push({ qid, text: st.qnotes[qid] }); });
+      const ntShown = nt.slice(0, 5);
+      const total = cs.length + qs.length + cw.length + ps.length + chs.length + docs.length + ntShown.length;
       const group = (title, arr, body, cap) => !arr.length ? '' :
         '<div class="sr-group"><h6>' + title + ' · ' + arr.length + (cap && arr.length >= cap ? '（仅列前 ' + cap + '）' : '') + '</h6>' + body + '</div>';
       const groups =
@@ -778,7 +787,9 @@
         group('真题套卷', ps, ps.map(p => '<div class="hit" data-act="sr-paper" data-pid="' + esc(p.id) + '"><b>' + U.hl(p.title, q0) + '</b><span class="muted">' + p.total + ' 分 · ' + p.sections.length + ' 板块 · ' + p.sections.reduce((n, s) => n + s.ids.length, 0) + ' 题</span></div>').join(''), 6) +
         group('大纲章节', chs, chs.map(c => '<div class="hit" data-act="sr-chapter" data-ch="' + c.id + '"><b>第' + c.id + '章 · ' + U.hl(c.name, q0) + '</b><span>' + U.hl(App.stripLen(c.outline || c.note || '', 56), q0) + '</span></div>').join(''), 5) +
         group('资料清单', docs, docs.map(x => '<div class="hit" data-act="sr-doc" data-doc="' + x.i + '"><b>' + U.hl(x.d.kind + ' · ' + x.d.name, q0) + '</b><span>' + U.hl(App.stripLen(x.d.use + ' · ' + x.d.note, 56), q0) + '</span></div>').join(''), 5) +
-        group('我的笔记', nt, nt.map(x => '<div class="hit" data-act="sr-concept" data-cid="' + esc(x.cid) + '"><b>' + U.hl((D.byCid[x.cid] || {}).name || x.cid, q0) + '</b><span>' + App.searchSnippet(x.text, q0, 56) + '</span></div>').join(''), 5);
+        group('我的笔记', ntShown, ntShown.map(x => x.qid
+          ? '<div class="hit" data-act="sr-qnote" data-qid="' + esc(x.qid) + '"><b>题目笔记 · ' + U.hl(App.stripLen((D.byQid[x.qid] || {}).stem || x.qid, 22), q0) + '</b><span>' + App.searchSnippet(x.text, q0, 56) + '</span></div>'
+          : '<div class="hit" data-act="sr-concept" data-cid="' + esc(x.cid) + '"><b>' + U.hl((D.byCid[x.cid] || {}).name || x.cid, q0) + '</b><span>' + App.searchSnippet(x.text, q0, 56) + '</span></div>').join(''), 5);
       box.innerHTML = '<div class="sr-summary">共 ' + total + ' 条命中（各组按相关度取前若干条）</div>' +
         (groups || '<div class="small muted" style="margin-top:14px">未找到匹配内容，试试芯片型号、指令或章节名。</div>');
     };
