@@ -426,6 +426,7 @@ label.cb{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:v
 .search-modal{width:min(680px,94vw)}
 .search-modal input{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:10px;font-size:14px;outline:none}
 .search-modal input:focus{border-color:var(--accent-line)}
+.sr-summary{margin-top:10px;font-size:12px;color:var(--accent-2);background:var(--accent-soft);border-radius:8px;padding:6px 10px}
 .sr-group{margin-top:16px}
 .sr-group h6{margin:0 0 7px;font-size:11px;letter-spacing:1.1px;color:var(--muted)}
 
@@ -846,9 +847,12 @@ mark{background:#fbe9b8;color:inherit;padding:0 1px;border-radius:2px}
 .cw-body td,.cw-body th{border:1px solid var(--line);padding:5px 9px}
 .cw-body img{max-width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;margin:6px 0}
 .cw-body code{background:#f0f3f7;border-radius:4px;padding:1px 5px;font-family:var(--mono);font-size:12.5px}
-.cw-body pre{background:#f4f6f9;border:1px solid var(--line);border-radius:8px;padding:10px 13px;overflow-x:auto;font-size:12.5px}
-.cw-body pre code{background:none;padding:0}
-.cw-body .pg{color:#b9c2cd;font-size:10.5px;font-family:var(--mono);letter-spacing:1px;margin:18px 0 2px;border-top:1px dashed var(--line-2);padding-top:6px}
+.cw-body pre,.cw-body .codebox{background:#f4f6f9;border:1px solid var(--line);border-radius:8px;padding:10px 13px;overflow-x:auto;font-size:12.5px;white-space:pre;max-width:100%}
+.cw-body pre code,.cw-body .codebox code{background:none;padding:0}
+.cw-body .md-line,.cw-body li{max-width:100%;overflow-wrap:anywhere}
+.cw-body figure.q-fig{max-width:100%;overflow:hidden}
+.cw-body img{max-width:100%;height:auto}
+.cw-body .pg{color:#b9c2cd;font-size:10.5px;font-family:var(--mono);letter-spacing:1px;margin:18px 0 2px;border-top:1px dashed var(--line-2);padding-top:6px;scroll-margin-top:72px}
 .cw-toc{position:sticky;top:66px}
 
 /* 考频表 */
@@ -1133,3 +1137,14 @@ body.tl-drawer-open{overflow:hidden}
 .node .req-badge{margin-left:auto}
 /* 知识卡标题里的徽章稍大 */
 .panel-hd .req-badge{font-size:11.5px;padding:2px 8px}
+
+/* ---------- 手机端课件排版：长公式/长行只在行内横向滚动，不撑宽整页 ---------- */
+@media(max-width:720px){
+  .cw-body{padding:18px 14px}
+  .cw-body .md-line,.cw-body li{max-width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+  .cw-body .md-line::-webkit-scrollbar,.cw-body li::-webkit-scrollbar{height:4px}
+  .cw-body .md-line::-webkit-scrollbar-thumb,.cw-body li::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+  .cw-body .katex-mathml{display:none!important}
+  .cw-body .codebox{font-size:12px}
+  .search-modal{max-width:94vw}
+}

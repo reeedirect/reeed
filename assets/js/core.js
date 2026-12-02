@@ -117,13 +117,16 @@
         continue;
       }
       if (inCode) { codeBuf.push(ln); continue; }
+      // 课件页码标记：转成可定位的锚点（同时避免原样输出被转义成可见标签）
+      const pgm = ln.match(/^\s*<p\s+class="pg">\s*·\s*课件\s*p(\d+)\s*·\s*<\/p>\s*$/);
+      if (pgm) { flushList(); html += '<div class="pg" id="cw-p' + pgm[1] + '">· 课件 p' + pgm[1] + ' ·</div>'; continue; }
       const hm = ln.match(/^(#{1,6})\s+(.*)/);
       if (hm) { flushList(); const lv = hm[1].length; html += '<h' + Math.min(lv + 1, 6) + ' style="font-size:' + (lv <= 2 ? 15 : 13.5) + 'px;font-weight:600;margin:10px 0 5px">' + App.mdInline(hm[2]) + '</h' + Math.min(lv + 1, 6) + '>'; continue; }
       const lm = ln.match(/^\s*[-*]\s+(.*)/);
       if (lm) { if (!listBuf) listBuf = []; listBuf.push('<li>' + App.mdInline(lm[1]) + '</li>'); continue; }
       flushList();
       if (!ln.trim()) continue;
-      html += '<div style="margin:3px 0">' + App.mdInline(ln) + '</div>';
+      html += '<div class="md-line" style="margin:3px 0">' + App.mdInline(ln) + '</div>';
     }
     if (inCode && codeBuf.length) html += '<div class="codebox">' + esc(codeBuf.join('\n')) + '</div>';
     flushList();
@@ -585,6 +588,37 @@
           App.closeModal(); App.qUI = {};
           App.bankState.session = { ids: [t.dataset.qid], idx: 0, t0: Date.now(), answers: {} };
           App.go('bank'); break;
+        case 'sr-cw': {
+          App.closeModal();
+          const ci = +t.dataset.i || 0, pg = +t.dataset.p || 1;
+          App.cwState.idx = ci;
+          App.go('sources', 'cw:' + ci);
+          setTimeout(() => {
+            const el = document.getElementById('cw-p' + pg);
+            if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start', behavior: 'auto' });
+          }, 80);
+          break;
+        }
+        case 'sr-paper': App.closeModal(); App.go('paper', t.dataset.pid); break;
+        case 'sr-chapter': {
+          App.closeModal();
+          const ch = +t.dataset.ch || 1;
+          App.mapState.mode = 'list'; App.mapState.q = ''; App.mapState.open[ch] = true;
+          App.go('map', 'list');
+          setTimeout(() => {
+            const el = document.querySelector('.chapter[data-ch="' + ch + '"]');
+            if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start', behavior: 'auto' });
+          }, 80);
+          break;
+        }
+        case 'sr-doc': {
+          App.closeModal(); App.go('sources');
+          setTimeout(() => {
+            const el = document.querySelector('.doc[data-doc="' + (+t.dataset.doc || 0) + '"]');
+            if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'auto' });
+          }, 80);
+          break;
+        }
         case 'modal-close': App.closeModal(); break;
         case 'goto-q': App.closePanel(); App.go('bank', 'q:' + t.dataset.qid); break;
         case 'qf-type': App.panelQFilter.type = App.panelQFilter.type === t.dataset.v ? '' : t.dataset.v; App.renderPanel(); break;
@@ -645,16 +679,63 @@
     });
   };
 
-  /* ---------- 全局搜索 ---------- */
+  /* ---------- 全局搜索（知识点 / 题目 / 课件 / 套卷 / 大纲章节 / 资料清单） ---------- */
   App.nzQuery = function (s) {
     return String(s || '').replace(/[\s\u3000]+/g, '');
   };
+  /* 课件按页建索引：搜索命中后可直接跳到「课件与资料」对应章、对应页 */
+  App.cwIndex = null;
+  App.buildCwIndex = function () {
+    if (App.cwIndex) return App.cwIndex;
+    const idx = [];
+    (D.cw || []).forEach((c, ci) => {
+      const lines = String(c.md || '').split('\n');
+      let cur = null;
+      lines.forEach(ln => {
+        const pm = ln.match(/<p\s+class="pg">\s*·\s*课件\s*p(\d+)\s*·\s*<\/p>/);
+        if (pm) {
+          cur = { ci, kj: c.kj, kb: c.kb, title: c.title, page: +pm[1], lines: [] };
+          idx.push(cur);
+        } else if (cur) cur.lines.push(ln);
+      });
+    });
+    idx.forEach(p => {
+      p.text = p.lines.join('\n')
+        .replace(/```[a-zA-Z]*/g, '')
+        .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1 ')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/\$([^$\n]+)\$/g, '$1')
+        .replace(/\\([a-zA-Z]+)/g, '$1')
+        .replace(/[{}_^~|#*`>]/g, ' ')
+        .replace(/\s+/g, ' ').trim();
+    });
+    App.cwIndex = idx;
+    return idx;
+  };
+  /* 截取命中位置附近的上下文并高亮（优先原文匹配，再退化为忽略空格匹配） */
+  App.searchSnippet = function (text, raw, len) {
+    const src = String(text || '').replace(/\s+/g, ' ').trim();
+    const q = App.nzQuery(raw).toLowerCase();
+    let at = raw ? src.toLowerCase().indexOf(raw.toLowerCase()) : -1;
+    if (at < 0 && q) {
+      const packed = App.nzQuery(src).toLowerCase(), pi = packed.indexOf(q);
+      if (pi >= 0) {
+        let n = 0, i = 0;
+        for (; i < src.length && n <= pi; i++) if (!/\s/.test(src.charAt(i))) n++;
+        at = Math.max(0, i - 1);
+      }
+    }
+    if (at < 0) at = 0;
+    const n = len || 52, start = Math.max(0, at - 18);
+    return U.hl((start ? '…' : '') + src.slice(start, start + n) + (start + n < src.length ? '…' : ''), raw);
+  };
   App.openSearch = function (kw) {
     App.modal('<div class="modal-pad search-modal"><h3>全站检索</h3>' +
-      '<p class="small muted" style="margin:2px 0 12px">支持芯片型号、指令、信号名，如 8255A、LEA、BHE、8253、EOC</p>' +
+      '<p class="small muted" style="margin:2px 0 12px">覆盖考点卡、题库（含选项/答案）、课件全文（按页）、真题套卷、大纲章节、资料清单与我的笔记；如 8255A、LEA、BHE、8253、EOC</p>' +
       '<input id="globalSearch" placeholder="输入关键词…" value="' + esc(kw || '') + '">' +
       '<div id="searchResults"></div></div>');
     const inp = $('#globalSearch');
+    if (kw) inp.value = kw;
     inp.focus(); inp.select();
     let composing = false;
     const run = () => {
@@ -666,23 +747,40 @@
       const st = App.store.get();
       st.recentSearch = [q0].concat((st.recentSearch || []).filter(x => x !== q0)).slice(0, 6);
       App.store.save();
+      const has = s => App.nzQuery(s).toLowerCase().includes(q);
       const cs = D.concepts.filter(c =>
-        App.nzQuery(c.name).toLowerCase().includes(q) ||
-        (c.aliases || []).some(a => App.nzQuery(a).toLowerCase().includes(q)) ||
-        (c.en || '').toLowerCase().includes(q) ||
-        App.nzQuery(c.def).toLowerCase().includes(q)
+        has(c.name) || (c.aliases || []).some(has) || has(c.en) || has(c.def)
       ).slice(0, 8);
-      const qs = D.questions.filter(x =>
-        App.nzQuery(x.stem).toLowerCase().includes(q) ||
-        ((x.answer || '')).toLowerCase().includes(q) ||
-        (x.id || '').toLowerCase().includes(q)
-      ).slice(0, 10);
-      box.innerHTML =
-        '<div class="sr-group"><h6>知识节点 · ' + cs.length + '</h6>' +
-        (cs.length ? cs.map(c => '<div class="hit" data-act="sr-concept" data-cid="' + c.id + '"><b>' + U.hl(c.name, q0) + '</b><span>第' + c.ch + '章 · ' + U.hl(App.stripLen(c.def, 56), q0) + '</span></div>').join('') : '<div class="small muted">无匹配</div>') +
-        '</div><div class="sr-group"><h6>题目 · ' + qs.length + (qs.length >= 10 ? '（前 10）' : '') + '</h6>' +
-        (qs.length ? qs.map(x => '<div class="hit" data-act="sr-q" data-qid="' + x.id + '"><b>' + (x.year || '强化') + ' · ' + esc(x.type) + ' · ' + U.hl(App.stripLen(x.stem.replace(/```[\s\S]*?```/g, ' [程序] ').replace(/!\[[^\]]*\]\([^)]+\)/g, ''), 44), q0) + '</b><span class="muted">第' + x.ch + '章 · ' + esc(x.source) + (x.answer ? ' · 有答案' : '') + '</span></div>').join('') : '<div class="small muted">无匹配</div>') +
-        '</div>';
+      const qs = D.questions.filter(x => has([
+        x.stem, x.answer, x.id, x.source, x.year, x.no, x.ansNote || '',
+        Array.isArray(x.options) ? x.options.join(' ') : ''
+      ].join(' '))).slice(0, 10);
+      const cwCount = p => {
+        const t = p.text.toLowerCase(); let n = 0, i = 0;
+        while (q && (i = t.indexOf(q, i)) >= 0) { n++; i += q.length; }
+        return n;
+      };
+      const cw = App.buildCwIndex().filter(p => has(p.title + ' ' + p.kj + ' ' + p.kb + ' ' + p.text))
+        .sort((a, b) => cwCount(b) - cwCount(a)).slice(0, 8);
+      const ps = D.papers.filter(p => has([p.title, p.year, p.version, p.total, p.duration].join(' '))).slice(0, 6);
+      const chs = D.chapters.filter(c => has([c.name, c.short, c.outline, c.note].join(' '))).slice(0, 5);
+      const docs = (App.DOC_ITEMS || []).map((d, i) => ({ d, i }))
+        .filter(x => has([x.d.kind, x.d.name, x.d.pages, x.d.attr, x.d.use, x.d.note].join(' '))).slice(0, 5);
+      const nt = Object.keys(st.notes || {}).filter(cid => has(st.notes[cid]))
+        .map(cid => ({ cid, text: st.notes[cid] })).slice(0, 5);
+      const total = cs.length + qs.length + cw.length + ps.length + chs.length + docs.length + nt.length;
+      const group = (title, arr, body, cap) => !arr.length ? '' :
+        '<div class="sr-group"><h6>' + title + ' · ' + arr.length + (cap && arr.length >= cap ? '（仅列前 ' + cap + '）' : '') + '</h6>' + body + '</div>';
+      const groups =
+        group('考点卡', cs, cs.map(c => '<div class="hit" data-act="sr-concept" data-cid="' + c.id + '"><b>' + U.hl(c.name, q0) + '</b><span>第' + c.ch + '章 · ' + U.hl(App.stripLen(c.def, 56), q0) + '</span></div>').join(''), 8) +
+        group('题目', qs, qs.map(x => '<div class="hit" data-act="sr-q" data-qid="' + x.id + '"><b>' + (x.year || '强化') + ' · ' + esc(x.type) + ' · ' + U.hl(App.stripLen(x.stem.replace(/```[\s\S]*?```/g, ' [程序] ').replace(/!\[[^\]]*\]\([^)]+\)/g, ''), 44), q0) + '</b><span class="muted">第' + (x.ch || '?') + '章 · ' + esc(x.source) + (x.answer ? ' · 有答案' : '') + '</span></div>').join(''), 10) +
+        group('课件全文', cw, cw.map(p => '<div class="hit" data-act="sr-cw" data-i="' + p.ci + '" data-p="' + p.page + '"><b>课件第' + p.kj + '章（大纲第' + p.kb + '章）· p' + p.page + '</b><span>' + U.hl(App.stripLen(p.title, 22), q0) + ' · ' + App.searchSnippet(p.text, q0) + '</span></div>').join(''), 8) +
+        group('真题套卷', ps, ps.map(p => '<div class="hit" data-act="sr-paper" data-pid="' + esc(p.id) + '"><b>' + U.hl(p.title, q0) + '</b><span class="muted">' + p.total + ' 分 · ' + p.sections.length + ' 板块 · ' + p.sections.reduce((n, s) => n + s.ids.length, 0) + ' 题</span></div>').join(''), 6) +
+        group('大纲章节', chs, chs.map(c => '<div class="hit" data-act="sr-chapter" data-ch="' + c.id + '"><b>第' + c.id + '章 · ' + U.hl(c.name, q0) + '</b><span>' + U.hl(App.stripLen(c.outline || c.note || '', 56), q0) + '</span></div>').join(''), 5) +
+        group('资料清单', docs, docs.map(x => '<div class="hit" data-act="sr-doc" data-doc="' + x.i + '"><b>' + U.hl(x.d.kind + ' · ' + x.d.name, q0) + '</b><span>' + U.hl(App.stripLen(x.d.use + ' · ' + x.d.note, 56), q0) + '</span></div>').join(''), 5) +
+        group('我的笔记', nt, nt.map(x => '<div class="hit" data-act="sr-concept" data-cid="' + esc(x.cid) + '"><b>' + U.hl((D.byCid[x.cid] || {}).name || x.cid, q0) + '</b><span>' + App.searchSnippet(x.text, q0, 56) + '</span></div>').join(''), 5);
+      box.innerHTML = '<div class="sr-summary">共 ' + total + ' 条命中（各组按相关度取前若干条）</div>' +
+        (groups || '<div class="small muted" style="margin-top:14px">未找到匹配内容，试试芯片型号、指令或章节名。</div>');
     };
     inp.addEventListener('compositionstart', () => { composing = true; });
     inp.addEventListener('compositionend', () => { composing = false; run(); });

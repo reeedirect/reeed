@@ -311,6 +311,14 @@
   }
 
   /* ---------------- 课件与资料 ---------------- */
+  /* 资料台账：页面展示与全站检索共用同一份数据 */
+  App.DOC_ITEMS = [
+    { kind: '题源', name: '真题合订本 2010—2025', pages: 'PDF 113 页 · 13 份卷', attr: '2013 缺卷；2023 为复试卷', use: '题库 531 题 · 套卷 2020/2023/2024/2025', note: '无参考答案区，作答后按考点卡自评。页码标注为合订本 PDF 物理页。' },
+    { kind: '题源', name: '2026 回忆卷＋机构答案', pages: 'PDF 12 页', attr: '回忆版 · 答案已核', use: '题库 61 题（含答案） · 严格模考样板卷', note: '选择第 9 题答案注明 A、D 均可；判断/填空/程序/硬件答案齐。' },
+    { kind: '题源', name: '强化练习练习（5-3）', pages: 'PDF 78 页', attr: '机构强化讲义', use: '题库 507 题（选择 187 / 填空 119 / 判断 75 / 简答 77 / 综合 49）', note: '无答案，用于同型题专项复练；部分题与真题同源。' },
+    { kind: '课件', name: '机构课件第 1—10 章', pages: '转录 424 页 · 168 图', attr: 'Markdown 转录', use: '本页全文阅读 · 知识卡出处', note: '课件第 6 章=大纲第 6 章 8255A；课件第 7/8/9/10 章分别对应大纲第 8 章 8253、第 10 章 8251、第 7 章中断、第 11 章 A/D·D/A。' },
+    { kind: '大纲', name: '849 考试大纲', pages: 'PDF 2 页', attr: '官方', use: '11 章目录与 ※ 掌握等级', note: '参考书目：《微型计算机原理与接口技术》周荷琴等（第 6 版）。' }
+  ];
   App.cwState = { idx: 0 };
   App.view_sources = function (v, param) {
     if (param && param.indexOf('cw:') === 0) App.cwState.idx = parseInt(param.slice(3), 10) || 0;
@@ -325,13 +333,7 @@
     h += '<div class="cw-body">' + App.md2html(cur.md) + '</div>';
 
     h += '<h2 class="sec"><span class="num">台账</span>资料清单与数据来源</h2><div class="doc-grid">' +
-      [
-        { kind: '题源', name: '真题合订本 2010—2025', pages: 'PDF 113 页 · 13 份卷', attr: '2013 缺卷；2023 为复试卷', use: '题库 531 题 · 套卷 2020/2023/2024/2025', note: '无参考答案区，作答后按考点卡自评。页码标注为合订本 PDF 物理页。' },
-        { kind: '题源', name: '2026 回忆卷＋机构答案', pages: 'PDF 12 页', attr: '回忆版 · 答案已核', use: '题库 61 题（含答案） · 严格模考样板卷', note: '选择第 9 题答案注明 A、D 均可；判断/填空/程序/硬件答案齐。' },
-        { kind: '题源', name: '强化练习练习（5-3）', pages: 'PDF 78 页', attr: '机构强化讲义', use: '题库 507 题（选择 187 / 填空 119 / 判断 75 / 简答 77 / 综合 49）', note: '无答案，用于同型题专项复练；部分题与真题同源。' },
-        { kind: '课件', name: '机构课件第 1—10 章', pages: '转录 424 页 · 168 图', attr: 'Markdown 转录', use: '本页全文阅读 · 知识卡出处', note: '课件第 6 章=大纲第 6 章 8255A；课件第 7/8/9/10 章分别对应大纲第 8 章 8253、第 10 章 8251、第 7 章中断、第 11 章 A/D·D/A。' },
-        { kind: '大纲', name: '849 考试大纲', pages: 'PDF 2 页', attr: '官方', use: '11 章目录与 ※ 掌握等级', note: '参考书目：《微型计算机原理与接口技术》周荷琴等（第 6 版）。' }
-      ].map(d => '<div class="doc"><span class="kind">' + esc(d.kind) + '</span>' +
+      App.DOC_ITEMS.map((d, i) => '<div class="doc" data-doc="' + i + '"><span class="kind">' + esc(d.kind) + '</span>' +
         '<b>' + esc(d.name) + '</b>' +
         '<p>' + esc(d.pages) + ' · ' + esc(d.attr) + '</p>' +
         '<div class="use">' + esc(d.use) + '</div>' +
