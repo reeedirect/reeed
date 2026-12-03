@@ -346,12 +346,19 @@
           }
           if (myText) {
             const grade = s.scores[qid] >= 1 ? 'full' : s.scores[qid] > 0 ? 'part' : 'none';
-            App.recordAnswer(q, s.scores[qid] >= 1, '模考作答', grade, grade === 'part' ? { wrong: false } : undefined);
+            const recOpts = { result: '模考作答' };
+            if (grade === 'part') recOpts.wrong = false;
+            App.recordAnswer(q, s.scores[qid] >= 1, myText, grade, recOpts);
           }
         } else if (r.kind === 'obj') {
           if (r.answered) App.recordAnswer(q, r.ok, a.pick || (a.tf === 'T' ? '正确' : '错误') || '', r.ok ? 'full' : 'none');
         } else if (r.kind === 'blank' && r.answered) {
-          App.recordAnswer(q, r.ratio === 1, r.right + '/' + r.total + ' 空', r.ratio === 1 ? 'full' : r.ratio > 0 ? 'part' : 'none', r.ratio > 0 ? { wrong: false } : undefined);
+          const blanks = a.blanks || {};
+          const ansText = (q.blankLabels || []).filter(n => String(blanks[n] || '').trim())
+            .map(n => '第 ' + n + ' 空：' + blanks[n]).join('\n');
+          const recOpts = { result: r.right + '/' + r.total + ' 空' };
+          if (r.ratio > 0) recOpts.wrong = false;
+          App.recordAnswer(q, r.ratio === 1, ansText, r.ratio === 1 ? 'full' : r.ratio > 0 ? 'part' : 'none', recOpts);
         }
       }));
     }

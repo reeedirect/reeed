@@ -270,17 +270,10 @@
 
   App.qCard = function (q) {
     const s = App.store.get();
-    const ui = App.qUI[q.id] = App.qUI[q.id] || { pick: '', tf: '', sub: false, blanks: {}, bChecked: false, ans: false };
-    const sess = App.bankState.session;
-    const sa = sess && sess.answers[q.id];
-    if (sa && !ui.sub) {
-      ui.sub = true;
-      if (sa.pick) ui.pick = sa.pick;
-      if (sa.tf) ui.tf = sa.tf;
-      if (sa.blanks) ui.blanks = Object.assign({}, sa.blanks);
-      if (sa.grade) { ui.grade = sa.grade; ui.gradeRatio = sa.gradeRatio; }
-      ui.ans = true;
-    }
+    // 作答只保存在历史（s.qui / s.drafts / attempts），刷新后题卡一律从空白开始；
+    // 需要回想上次答案时用「上次作答」按钮，或点「载入上次答案到当前题卡」手动恢复。
+    const ui = App.qUI[q.id] = App.qUI[q.id] ||
+      { pick: '', tf: '', sub: false, blanks: {}, bChecked: false, ans: false, grade: '', gradeRatio: null };
     const att = s.attempts[q.id];
     const marked = App.isMarked(q, s);
     const wrongN = App.wrongCountOf(q.id);
@@ -298,6 +291,7 @@
       (q.ch ? '<span class="chip">第' + q.ch + '章</span>' : '<span class="chip">未归类</span>') +
       (q.answer ? '' : '<span class="chip noans tiny">无答案·自评</span>') +
       (App.isMarked(q, s) ? '<span class="chip warn tiny att-mark" title="红笔标注 / 手动标记的注意题">注意</span>' : '') +
+      '<button type="button" class="chip tiny last-ans-chip" data-act="last-answer" data-qid="' + q.id + '" title="查看上次作答答案">' + (att || (s.qui && s.qui[q.id]) || (s.drafts && s.drafts[q.id]) ? '上次作答' : '未作答') + '</button>' +
       ((q.pages || []).length ? App.qPdfLink(q) : '') +
       (att ? '<button type="button" class="chip att-chip ' + (att.ok ? 'ok' : 'danger') + '" style="margin-left:auto;cursor:pointer" data-act="att-history" data-qid="' + q.id + '" title="点击查看每次做题记录">' +
         (att.ok ? '上次做对' : '上次做错') +
@@ -371,9 +365,8 @@
 
     // 主观题草稿 + 系统批改
     if (!isJudge && !isSel && !hasBlankInputs) {
-      h += '<div style="margin-top:10px"><div class="small muted" style="margin-bottom:4px">写下你的作答（自动保存，可留空直接看答案）</div>' +
-        '<textarea class="note-area" data-act="draft" data-qid="' + q.id + '" placeholder="程序题可先在纸上写，再录入关键行或直接对照答案…">' +
-        esc(s.drafts[q.id] || '') + '</textarea>' +
+      h += '<div style="margin-top:10px"><div class="small muted" style="margin-bottom:4px">写下你的作答（自动保存；刷新后答题框清空，可从「上次作答」恢复）</div>' +
+        '<textarea class="note-area" data-act="draft" data-qid="' + q.id + '" placeholder="程序题可先在纸上写，再录入关键行或直接对照答案…"></textarea>' +
         (q.answer ? '<div class="q-actions" style="margin-top:8px"><button type="button" class="btn sm primary" data-act="grade-text" data-qid="' + q.id + '">对照批改</button>' +
           '<span class="small muted">系统将你的作答与参考答案比对：完全一致 / 部分一致 / 完全不一致</span></div>' : '') +
         '</div>';
@@ -464,13 +457,38 @@
     return pick.split('').sort().join('') === q.correct.replace(/[、,，\s]/g, '').split('').sort().join('');
   };
 
+  /* 实际作答文本（与“批改结果”区分）：逐空 / 选择 / 判断 / 主观草稿 */
+  function userAnswerOf(q, s, sessAns) {
+    const st = s || App.store.get();
+    const qui = (st.qui || {})[q.id];
+    const fmtBlanks = b => (q.blankLabels || []).filter(n => String((b || {})[n] || '').trim())
+      .map(n => '第 ' + n + ' 空：' + b[n]).join('\n');
+    if (qui) {
+      const b = fmtBlanks(qui.blanks);
+      if (b) return b;
+      if (qui.pick) return '选择 ' + qui.pick;
+      if (qui.tf) return qui.tf === 'T' ? '正确' : '错误';
+    }
+    if (sessAns) {
+      const b = fmtBlanks(sessAns.blanks);
+      if (b) return b;
+      if (sessAns.pick) return '选择 ' + sessAns.pick;
+      if (sessAns.tf) return sessAns.tf === 'T' ? '正确' : '错误';
+      if (sessAns.text) return sessAns.text;
+    }
+    if (st.drafts[q.id]) return st.drafts[q.id];
+    return '';
+  }
+  App.userAnswerOf = userAnswerOf;
+
   function record(q, ok, ans, grade, opts) {
     const s = App.store.get();
     const prev = s.attempts[q.id] || {};
     const g = grade || (ok ? 'full' : 'none');
     const rec = { ok: !!ok, grade: g, ans: ans || '', at: new Date().toISOString(), n: (prev.n || 0) + 1 };
+    if (opts && opts.result) rec.result = opts.result;
     rec.hist = (prev.hist || []).slice(-49);
-    rec.hist.push({ at: rec.at, ok: rec.ok, grade: g, ans: rec.ans });
+    rec.hist.push({ at: rec.at, ok: rec.ok, grade: g, ans: rec.ans, result: rec.result || '' });
     s.attempts[q.id] = rec;
     if (ok) {
       if (s.wrong[q.id]) s.wrong[q.id].resolved = new Date().toISOString();
@@ -591,6 +609,21 @@
     App.store.save();
   }
   function persistClear() { App.store.get().bankSession = null; App.store.save(); }
+  /* 把当前题卡的作答状态写入学习记录：任何题型、任何时刻的输入都会保留，刷新后恢复 */
+  function saveUi(qid) {
+    const ui = App.qUI[qid];
+    if (!ui) return;
+    const s = App.store.get();
+    s.qui = s.qui || {};
+    s.qui[qid] = {
+      pick: ui.pick || '', tf: ui.tf || '', sub: !!ui.sub,
+      blanks: ui.blanks ? JSON.parse(JSON.stringify(ui.blanks)) : {},
+      bChecked: !!ui.bChecked, ans: !!ui.ans,
+      grade: ui.grade || '', gradeRatio: ui.gradeRatio == null ? null : ui.gradeRatio
+    };
+    App.store.save();
+  }
+  App.saveUi = saveUi;
 
   function finishSession() {
     const st = App.bankState;
@@ -664,6 +697,7 @@
         if (i >= 0) arr.splice(i, 1); else arr.push(t.dataset.k);
         ui.pick = arr.sort().join('');
       } else ui.pick = t.dataset.k;
+      saveUi(qid);
       rerenderCard(qid);
       return;
     }
@@ -675,6 +709,7 @@
         const ok = ((q.answer === '正确') === (ui.tf === 'T'));
         record(q, ok, ui.tf === 'T' ? '正确' : '错误', ok ? 'full' : 'none');
         if (st.session) { st.session.answers[qid] = { ok, tf: ui.tf, grade: ok ? 'full' : 'none' }; persistSession(); }
+        saveUi(qid);
         rerenderCard(qid);
         App.toast(ok ? '回答正确' : '回答错误，已加入错题本');
         return;
@@ -684,6 +719,7 @@
       const ok = App.pickCorrect(q, ui.pick);
       record(q, ok, ui.pick, ok ? 'full' : 'none');
       if (st.session) { st.session.answers[qid] = { ok, pick: ui.pick, grade: ok ? 'full' : 'none' }; persistSession(); }
+      saveUi(qid);
       rerenderCard(qid);
       App.toast(ok ? '回答正确' : '回答错误，已加入错题本');
       return;
@@ -697,6 +733,7 @@
         const ok = ((q.answer === '正确') === (ui.tf === 'T'));
         record(q, ok, ui.tf === 'T' ? '正确' : '错误', ok ? 'full' : 'none');
         if (st.session) { st.session.answers[qid] = { ok, tf: ui.tf, grade: ok ? 'full' : 'none' }; persistSession(); }
+        saveUi(qid);
         rerenderCard(qid);
         App.toast(ok ? '回答正确' : '回答错误，已加入错题本');
         return;
@@ -738,8 +775,12 @@
       }
       ui.grade = grade; ui.gradeRatio = ratio;
       ui.ans = true;   // 批改后自动展开参考答案
-      record(q, grade === 'full', pairs.length ? (ratio != null ? Math.round(ratio * pairs.length) + '/' + pairs.length + ' 空' : '已对照') : (grade ? '系统批改' : '已对照'), grade, grade === 'part' ? { wrong: false } : undefined);
+      const resultTxt = pairs.length ? (ratio != null ? Math.round(ratio * pairs.length) + '/' + pairs.length + ' 空' : '已对照') : (grade ? '系统批改' : '已对照');
+      const recOpts = { result: resultTxt };
+      if (grade === 'part') recOpts.wrong = false;
+      record(q, grade === 'full', userAnswerOf(q, App.store.get(), st.session && st.session.answers[qid]), grade, recOpts);
       if (st.session) { st.session.answers[qid] = { ok: grade === 'full', blanks: ui.blanks, grade: grade, gradeRatio: ratio }; persistSession(); }
+      saveUi(qid);
       rerenderCard(qid);
       App.toast(msg);
       return;
@@ -754,10 +795,69 @@
       const g = App.gradeText(draft, q.answer);
       ui.grade = g.grade; ui.gradeRatio = g.ratio;
       ui.ans = true;   // 批改后自动展开参考答案
-      record(q, g.grade === 'full', '系统批改', g.grade, g.grade === 'part' ? { wrong: false } : undefined);
+      const recOpts = { result: '系统批改' };
+      if (g.grade === 'part') recOpts.wrong = false;
+      record(q, g.grade === 'full', draft, g.grade, recOpts);
       if (st.session) { st.session.answers[qid] = { ok: g.grade === 'full', text: draft, grade: g.grade, gradeRatio: g.ratio }; persistSession(); }
+      saveUi(qid);
       rerenderCard(qid);
       App.toast(g.grade === 'full' ? '系统批改：完全一致' : g.grade === 'part' ? '系统批改：部分一致（匹配度 ' + Math.round(g.ratio * 100) + '%）' : '系统批改：完全不一致，已加入错题本');
+      return;
+    }
+    /* 上次作答答案：客观题的选中项 / 逐空填写 / 主观题草稿，均来自已保存状态 */
+    if (act === 'last-answer' && q) {
+      const s = App.store.get(), att = s.attempts[qid], qui = (s.qui || {})[qid];
+      const sessAns = App.bankState.session && App.bankState.session.answers[qid];
+      const hist = (att && att.hist) || [];
+      const last = hist.length ? hist[hist.length - 1] : (att ? { ans: att.ans, grade: att.grade, ok: att.ok, at: att.at } : null);
+      const hasBlanks = b => Object.keys(b || {}).some(k => String(b[k] || '').trim());
+      const fmtPick = p => '选择 ' + p + ' · ' + p.split('').map(k => {
+        const i = (q.optMarks || []).indexOf(k);
+        return i >= 0 ? k + '. ' + String(q.options[i]).slice(0, 40) : k;
+      }).join('；');
+      let text = userAnswerOf(q, s, sessAns), source = '';
+      const bQui = hasBlanks(qui && qui.blanks), bSess = hasBlanks(sessAns && sessAns.blanks);
+      if (text) {
+        if (bQui) source = '逐空作答（已自动保存）';
+        else if (sessAns && sessAns.blanks && bSess) source = '本次练习逐空作答';
+        else if (s.drafts[qid] || (sessAns && sessAns.text)) source = '主观题作答草稿';
+        else if (qui && (qui.pick || qui.tf)) source = '上次作答';
+        else if (sessAns) source = '本次练习作答';
+        if (!bQui && !bSess) {
+          if (qui && qui.pick) text = fmtPick(qui.pick);
+          else if (sessAns && sessAns.pick) text = fmtPick(sessAns.pick);
+        }
+      } else if (last) {
+        // 旧记录可能只保存了批改结果（如「1/3 空」「系统批改」「自评不会」），不要误当答案显示
+        const raw = String(last.ans || '');
+        if (!/^(?:自评|模考作答|系统批改|已对照|\d+\/\d+\s*空)/.test(raw)) { text = raw; source = '最近一次批改记录'; }
+      }
+      const g = (qui && qui.grade) || (sessAns && sessAns.grade) || (last && last.grade);
+      const verdict = g ? '<span class="verdict ' + (g === 'full' ? 'ok' : g === 'part' ? 'mid' : 'no') + '" style="margin:0">' + esc(App.GRADE_LABEL[g] || g) + '</span>' : '';
+      const when = (last && last.at) ? esc(App.localDay(last.at)) + ' ' + esc((last.at || '').slice(11, 16)) : (qui ? '本次作答（自动保存）' : '—');
+      App.modal('<div class="modal-pad last-answer-modal"><h3>上次作答答案 · ' + (q.year ? q.year + ' 年 ' : '强化 ') + esc(q.type) + (q.no ? ' 第 ' + q.no + ' 题' : '') + '</h3>' +
+        '<p class="small muted">' + esc(source || '暂无记录') + ' · ' + when + ' ' + verdict + '</p>' +
+        (text ? '<pre class="last-answer-text">' + esc(text) + '</pre>' : '<div class="callout">还没有保存过作答内容。填写答案后会自动保存，刷新页面也不会丢失。</div>') +
+        '<div class="row" style="margin-top:12px">' +
+        (qui ? '<button type="button" class="btn primary" data-act="last-answer-load" data-qid="' + qid + '">载入上次答案到当前题卡</button>' : '') +
+        '<button type="button" class="btn" data-act="modal-close">关闭</button></div></div>');
+      return;
+    }
+    if (act === 'last-answer-load' && q) {
+      const s = App.store.get(), qui = (s.qui || {})[qid];
+      const att = s.attempts[qid];
+      if (!qui && !s.drafts[qid] && !att) { App.toast('没有可载入的上次作答'); return; }
+      App.qUI[qid] = Object.assign(
+        { pick: '', tf: '', sub: false, blanks: {}, bChecked: false, ans: false, grade: '', gradeRatio: null },
+        qui ? JSON.parse(JSON.stringify(qui)) : {}
+      );
+      App.closeModal();
+      rerenderCard(qid);
+      // 主观题草稿单独回填（刷新后答题框刻意留空）
+      const draft = s.drafts[qid] || (!qui && att ? String(att.ans || '') : '');
+      const ta = document.querySelector('.q-card[data-qid="' + qid + '"] textarea[data-act="draft"]');
+      if (ta && draft) ta.value = draft;
+      App.toast('已载入上次作答');
       return;
     }
     /* 做题历史：每次记录 */
@@ -781,6 +881,7 @@
     if (act === 'blank-reset' && q) {
       const ui = App.qUI[qid] = App.qUI[qid] || { blanks: {} };
       ui.blanks = {}; ui.bChecked = false; ui.sub = false; ui.grade = null; ui.gradeRatio = null;
+      saveUi(qid);
       rerenderCard(qid);
       return;
     }
@@ -788,6 +889,7 @@
       const ui = App.qUI[qid] = App.qUI[qid] || {};
       const sec = t.dataset.sec;
       ui[sec] = !ui[sec];
+      saveUi(qid);
       rerenderCard(qid);
       return;
     }
@@ -838,8 +940,11 @@
       const g = +t.dataset.g;
       const label = ['不会', '模糊', '会'][g];
       const grade = g === 2 ? 'full' : g === 1 ? 'part' : 'none';
-      record(q, g >= 2, '自评' + label, grade);
+      const sessAns = st.session && st.session.answers[qid];
+      const ansText = userAnswerOf(q, App.store.get(), sessAns) || ('自评' + label);
+      record(q, g >= 2, ansText, grade, { result: '自评' + label });
       if (st.session) { st.session.answers[qid] = { ok: g >= 2, grade: grade }; persistSession(); }
+      saveUi(qid);
       rerenderCard(qid);
       App.toast(g >= 2 ? '已记为「会」' : '已排入明日复习');
       return;
@@ -1022,6 +1127,7 @@
       const qid = t.dataset.qid, n = t.dataset.n;
       const ui = App.qUI[qid] = App.qUI[qid] || { blanks: {} };
       ui.blanks[n] = t.value;
+      App.saveUi(qid); // 逐空输入即时落盘，刷新后可恢复
     }
   });
 

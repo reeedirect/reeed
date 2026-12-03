@@ -170,14 +170,14 @@
   /* ---------- 存储 ---------- */
   const KEY = 'kb849:v1';
   const DEFAULT = {
-    mastery: {}, fav: [], notes: {}, qnotes: {}, qmarks: {}, drafts: {}, review: {}, attempts: {}, wrong: {}, paperDone: {},
+    mastery: {}, fav: [], notes: {}, qnotes: {}, qmarks: {}, drafts: {}, qui: {}, review: {}, attempts: {}, wrong: {}, paperDone: {},
     examDate: '', dailyLimit: 15, lastChapter: 2, lastExport: '', createdAt: U.today(),
     paperSession: null, paperRecords: [], bankFilters: {}, bankSession: null
   };
   let state = null;
   const fresh = () => JSON.parse(JSON.stringify(DEFAULT));
   function normalize(st) {
-    ['mastery', 'notes', 'qnotes', 'qmarks', 'drafts', 'review', 'attempts', 'wrong', 'paperDone'].forEach(k => {
+    ['mastery', 'notes', 'qnotes', 'qmarks', 'drafts', 'qui', 'review', 'attempts', 'wrong', 'paperDone'].forEach(k => {
       if (!st[k] || typeof st[k] !== 'object' || Array.isArray(st[k])) st[k] = {};
     });
     ['fav', 'paperRecords'].forEach(k => { if (!Array.isArray(st[k])) st[k] = []; });
@@ -186,6 +186,9 @@
     if (typeof st.dailyLimit !== 'number') st.dailyLimit = 15;
     if (typeof st.examDate !== 'string') st.examDate = '';
     if (!st.bankFilters || typeof st.bankFilters !== 'object') st.bankFilters = {};
+    Object.keys(st.qui || {}).forEach(k => {
+      if (!st.qui[k] || typeof st.qui[k] !== 'object' || Array.isArray(st.qui[k])) delete st.qui[k];
+    });
     // 清理早期浏览器验证时误写入的调试文本（残留于本机学习记录）
     Object.keys(st.qnotes || {}).forEach(k => {
       const v = String(st.qnotes[k]).replace(/\n?\[浏览器验证追加\]/g, '').replace(/\s+$/, '');
@@ -234,7 +237,7 @@
       const incoming = JSON.parse(e.newValue);
       const local = state || fresh();
       const merged = Object.assign(fresh(), incoming);
-      ['mastery', 'notes', 'qnotes', 'qmarks', 'drafts', 'attempts', 'wrong', 'review', 'paperDone'].forEach(k => {
+      ['mastery', 'notes', 'qnotes', 'qmarks', 'drafts', 'qui', 'attempts', 'wrong', 'review', 'paperDone'].forEach(k => {
         merged[k] = Object.assign({}, local[k], incoming[k]);
       });
       merged.fav = U.uniq((local.fav || []).concat(incoming.fav || []));
@@ -675,7 +678,7 @@
       if (t.dataset && t.dataset.act === 'draft') {
         const s = App.store.get();
         s.drafts[t.dataset.qid] = t.value;
-        App.store.save();
+        if (App.saveUi) App.saveUi(t.dataset.qid); else App.store.save();
       }
     });
 
